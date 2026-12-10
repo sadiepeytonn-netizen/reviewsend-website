@@ -20,7 +20,8 @@ ReviewSend is best suited for local, service-based businesses — restaurants, s
 - [Home](https://reviewsend.io/) — overview and results
 - [Features](https://reviewsend.io/features) — full feature list including ad management
 - [How It Works](https://reviewsend.io/how-it-works) — the three-step process, with in-app demos
-- [Pricing](https://reviewsend.io/pricing) — four monthly plans, $399–$699/month, plus a one-time setup fee ($299–$599 depending on plan); no long-term contracts, cancel anytime with 30 days notice
+- [Pricing](https://reviewsend.io/pricing) — three monthly plans: Starter $399, Pro $549 (adds a website) and AEO $899; no long-term contracts, cancel anytime with 30 days notice
+- [AEO](https://reviewsend.io/aeo) — Answer Engine Optimization ($899/month): everything in Pro plus FAQ pages AI tools read, business info AI can read, listings kept in sync on Google, Bing, Apple Maps, Yelp and Facebook, and a monthly AI report in the app. No guaranteed placement in AI answers.
 - [Privacy Policy](https://reviewsend.io/privacy-policy)
 - [Terms of Service](https://reviewsend.io/terms-of-service)
 - [SMS Consent Policy](https://reviewsend.io/sms-consent)
