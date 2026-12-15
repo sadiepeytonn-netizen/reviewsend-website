@@ -282,8 +282,8 @@ nav.solid { background: rgba(245,247,250,0.98); }
   opacity: 0;
   animation: phoneReveal 1.3s cubic-bezier(0.34,1.1,0.64,1) 0.6s forwards;
 }@keyframes phoneReveal {
-  from { opacity:0; transform: translateY(60px) scale(0.92) rotateX(8deg); }
-  to   { opacity:1; transform: translateY(0) scale(1) rotateX(0deg); }
+  from { opacity:0; transform: translateY(40px); }
+  to   { opacity:1; transform: translateY(0); }
 }
 
 .phone-3d {
@@ -1004,7 +1004,7 @@ footer {
       </div><!-- /phone-3d -->
 
       <!-- REPLAY BUTTON -->
-      <button id="heroReplayBtn" onclick="heroStartSequence()" title="Replay animation" style="display:none;position:absolute;bottom:-12px;right:-12px;width:42px;height:42px;background:#fff;border:0.5px solid rgba(26,95,191,0.2);border-radius:50%;align-items:center;justify-content:center;cursor:pointer;font-size:18px;color:var(--blue);box-shadow:0 4px 18px rgba(26,95,191,0.18);transition:transform 0.2s,box-shadow 0.2s;z-index:20;" onmouseover="this.style.transform='scale(1.12) rotate(-25deg)';this.style.boxShadow='0 6px 24px rgba(26,95,191,0.3)'" onmouseout="this.style.transform='';this.style.boxShadow='0 4px 18px rgba(26,95,191,0.18)'">↺</button>
+      <button id="heroReplayBtn" type="button" onclick="heroStartSequence()" title="Restart the demo" style="display:flex;position:absolute;bottom:-18px;right:-8px;gap:6px;height:40px;padding:0 16px;background:#fff;border:1px solid rgba(26,95,191,0.25);border-radius:999px;align-items:center;justify-content:center;cursor:pointer;font:600 14px 'DM Sans',sans-serif;color:var(--blue);box-shadow:0 4px 18px rgba(26,95,191,0.18);z-index:20;">↺ Restart</button>
 
     </div>
   </div>
@@ -1388,19 +1388,11 @@ const ro = new IntersectionObserver(entries => {
 }, { threshold: 0.07, rootMargin: '0px 0px -50px 0px' });
 document.querySelectorAll('.reveal').forEach(el => ro.observe(el));
 
-// ── 3D phone tilt — gentle, window-relative so it never spins
-const phoneEl = document.getElementById('phone3d');
-document.addEventListener('mousemove', e => {
-  if (!phoneEl) return;
-  const wx = window.innerWidth;
-  const wy = window.innerHeight;
-  const dx = (e.clientX / wx - 0.5) * 2; // -1 to 1
-  const dy = (e.clientY / wy - 0.5) * 2; // -1 to 1
-  phoneEl.style.transform = `perspective(1200px) rotateX(${-dy * 4}deg) rotateY(${dx * 6}deg)`;
-}, {passive: true});
+// The hero phone stays still (owner, Dec 15: no tilting).
 
 // ── Hero phone animated sequence
-function heroSleep(ms){ return new Promise(r=>setTimeout(r,ms)); }
+let heroRun=0;
+function heroSleep(ms){ const run=heroRun; return new Promise((r,stop)=>setTimeout(()=> run===heroRun ? r() : stop('restarted'), ms)); }
 
 async function heroType(elId, curId, str, speed){
   speed = speed || 65;
@@ -1462,7 +1454,7 @@ function heroSubmitReview(){
   const check=document.getElementById('heroSuccessCheck');
   if(check) setTimeout(()=>{ check.style.transform='scale(1)'; },60);
   const replay=document.getElementById('heroReplayBtn');
-  if(replay) setTimeout(()=>{ replay.style.display='flex'; },1000);
+  
 }
 
 function heroResetAll(){
@@ -1493,10 +1485,11 @@ function heroResetAll(){
   document.querySelectorAll('.hero-star').forEach(s=>{ s.style.color='#e5e7eb'; s.style.transform=''; });
   const rvb=document.getElementById('heroReviewBox'); if(rvb) rvb.style.color='rgba(13,17,23,0.3)';
   // hide replay
-  const rp=document.getElementById('heroReplayBtn'); if(rp) rp.style.display='none';
+  
 }
 
-async function heroStartSequence(){
+function heroStartSequence(){ heroRun++; return heroSequence().catch(()=>{}); }
+async function heroSequence(){
   heroResetAll();
   // re-enable transitions after reset frame
   await heroSleep(50);

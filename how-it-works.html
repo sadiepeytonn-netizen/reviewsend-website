@@ -284,13 +284,13 @@ nav.solid { background: rgba(245,247,250,0.98); }
 .pm-nav-dot { width: 3px; height: 3px; border-radius: 50%; background: var(--blue); margin-top: 1px; }
 
 .pm-replay {
-  margin-top: 20px; width: 40px; height: 40px; background: #fff;
-  border: 0.5px solid rgba(26,95,191,0.2); border-radius: 50%;
+  margin-top: 20px; height: 40px; padding: 0 16px; gap: 6px; background: #fff;
+  border: 1px solid rgba(26,95,191,0.25); border-radius: 999px;
   display: flex; align-items: center; justify-content: center; cursor: pointer;
-  font-size: 17px; color: var(--blue); box-shadow: 0 4px 18px rgba(26,95,191,0.18);
-  transition: transform 0.2s, box-shadow 0.2s;
+  font: 600 14px 'DM Sans', sans-serif; color: var(--blue); box-shadow: 0 4px 18px rgba(26,95,191,0.18);
+  transition: box-shadow 0.2s;
 }
-.pm-replay:hover { transform: scale(1.1) rotate(-20deg); box-shadow: 0 6px 22px rgba(26,95,191,0.28); }
+.pm-replay:hover { box-shadow: 0 6px 22px rgba(26,95,191,0.28); }
 
 .pm-card { background: #fff; border-radius: 14px; padding: 16px; box-shadow: 0 2px 12px rgba(26,95,191,0.07); border: 0.5px solid rgba(26,95,191,0.08); margin-bottom: 10px; }
 .pm-lbl { font-size: 8px; font-weight: 700; letter-spacing: 1.5px; text-transform: uppercase; color: rgba(13,17,23,0.3); display: block; margin-bottom: 5px; }
@@ -572,7 +572,7 @@ footer {
                 </div>
               </div>
             </div>
-            <button class="pm-replay" data-target="1" title="Replay">↺</button>
+            <button type="button" class="pm-replay" data-target="1" title="Restart the demo">↺ Restart</button>
           </div>
         </div>
       </div>
@@ -626,7 +626,7 @@ footer {
                 </div>
               </div>
             </div>
-            <button class="pm-replay" data-target="2" title="Replay">↺</button>
+            <button type="button" class="pm-replay" data-target="2" title="Restart the demo">↺ Restart</button>
           </div>
         </div>
         <div class="how-row-text reveal rd2">
@@ -700,7 +700,7 @@ footer {
                 </div>
               </div>
             </div>
-            <button class="pm-replay" data-target="3" title="Replay">↺</button>
+            <button type="button" class="pm-replay" data-target="3" title="Restart the demo">↺ Restart</button>
           </div>
         </div>
       </div>
@@ -775,16 +775,20 @@ document.querySelectorAll('.reveal').forEach(el => ro.observe(el));
 // PHONE MOCKUP ANIMATIONS
 // ══════════════════════════════════════
 function pmSleep(ms){ return new Promise(r=>setTimeout(r,ms)); }
+// Restart at any moment (owner, Dec 15): each phone's run has a number; an older run stops at its next pause.
+const pmGen = {};
+function pmGuard(step){ const g = pmGen[step] = (pmGen[step]||0)+1; return (ms) => new Promise((r,stop)=>setTimeout(()=> pmGen[step]===g ? r() : stop('restarted'), ms)); }
 
-async function pmType(elId, curId, str, speed){
+async function pmType(elId, curId, str, speed, sleep){
+  sleep = sleep || pmSleep;
   speed = speed || 60;
   const el = document.getElementById(elId);
   const cur = document.getElementById(curId);
   if(!el) return;
   if(cur) cur.style.display='inline-block';
   let t='';
-  for(let c of str){ t+=c; el.textContent=t; await pmSleep(speed + Math.random()*22); }
-  await pmSleep(250);
+  for(let c of str){ t+=c; el.textContent=t; await sleep(speed + Math.random()*22); }
+  await sleep(250);
   if(cur) cur.style.display='none';
 }
 
@@ -800,21 +804,22 @@ function s1Reset(){
   const toast=document.getElementById('s1Toast'); toast.classList.remove('show');
 }
 async function pmRunStep1(){
+  const sleep = pmGuard('1');
   s1Reset();
-  await pmSleep(500);
-  await pmType('s1NameText','s1NameCursor','Marcus Bell',70);
+  await sleep(500);
+  await pmType('s1NameText','s1NameCursor','Marcus Bell',70, sleep);
   document.getElementById('s1PhoneCursor').style.display='inline-block';
-  await pmSleep(150);
-  await pmType('s1PhoneText','s1PhoneCursor','(305) 555-0142',58);
-  await pmSleep(350);
+  await sleep(150);
+  await pmType('s1PhoneText','s1PhoneCursor','(305) 555-0142',58, sleep);
+  await sleep(350);
   const sb=document.getElementById('s1SendBtn');
   sb.textContent='✓ Sent to Marcus!';
   sb.style.background='linear-gradient(135deg,#1A8C4E,#15703e)';
   document.getElementById('s1Total').textContent='48';
   document.getElementById('s1Month').textContent='13';
-  await pmSleep(450);
+  await sleep(450);
   document.getElementById('s1Toast').classList.add('show');
-  await pmSleep(2400);
+  await sleep(2400);
   document.getElementById('s1Toast').classList.remove('show');
 }
 
@@ -829,25 +834,26 @@ function s2Reset(){
   document.getElementById('s2Toast').classList.remove('show');
 }
 async function pmRunStep2(){
+  const sleep = pmGuard('2');
   s2Reset();
-  await pmSleep(500);
+  await sleep(500);
   document.getElementById('s2DropzoneText').textContent='Uploading...';
-  await pmSleep(450);
+  await sleep(450);
   document.getElementById('s2Thumb1').classList.add('show');
-  await pmSleep(220);
+  await sleep(220);
   document.getElementById('s2Thumb2').classList.add('show');
-  await pmSleep(220);
+  await sleep(220);
   document.getElementById('s2Thumb3').classList.add('show');
-  await pmSleep(350);
+  await sleep(350);
   const dz=document.getElementById('s2Dropzone'); dz.classList.add('done');
   document.getElementById('s2DropzoneText').textContent='3 photos added ✓';
-  await pmSleep(550);
-  await pmType('s2CaptionText','s2CaptionCursor','Fresh pasta, made in-house today 🍝',48);
-  await pmSleep(350);
+  await sleep(550);
+  await pmType('s2CaptionText','s2CaptionCursor','Fresh pasta, made in-house today 🍝',48, sleep);
+  await sleep(350);
   document.getElementById('s2Check1').classList.add('show');
-  await pmSleep(500);
+  await sleep(500);
   document.getElementById('s2Toast').classList.add('show');
-  await pmSleep(2400);
+  await sleep(2400);
   document.getElementById('s2Toast').classList.remove('show');
 }
 
@@ -863,10 +869,12 @@ function s3Reset(){
   ['s3Bar1','s3Bar2','s3Bar3','s3Bar4'].forEach(id=>document.getElementById(id).style.width='0%');
   document.getElementById('s3CustNum').textContent='0';
 }
-function pmCountUp(elId, end, duration, suffix){
+function pmCountUp(elId, end, duration, suffix, step3){
   const el=document.getElementById(elId);
   const start=performance.now();
+  const g=pmGen[step3];
   function step(now){
+    if(step3 && pmGen[step3]!==g) return;
     const t=Math.min((now-start)/duration,1);
     const eased=1-Math.pow(1-t,3);
     el.textContent=Math.floor(eased*end)+(suffix||'');
@@ -876,24 +884,25 @@ function pmCountUp(elId, end, duration, suffix){
   requestAnimationFrame(step);
 }
 async function pmRunStep3(){
+  const sleep = pmGuard('3');
   s3Reset();
-  await pmSleep(500);
+  await sleep(500);
   const score=92;
   const offset = S3_CIRC * (1 - score/100);
   document.getElementById('s3Ring').setAttribute('stroke-dashoffset', offset);
-  pmCountUp('s3ScoreNum', score, 1300);
+  pmCountUp('s3ScoreNum', score, 1300, '', '3');
   document.getElementById('s3Bar1').style.width='88%';
-  await pmSleep(140);
+  await sleep(140);
   document.getElementById('s3Bar2').style.width='76%';
-  await pmSleep(140);
+  await sleep(140);
   document.getElementById('s3Bar3').style.width='82%';
-  await pmSleep(140);
+  await sleep(140);
   document.getElementById('s3Bar4').style.width='90%';
-  await pmSleep(1200);
-  pmCountUp('s3CustNum', 63, 1000);
+  await sleep(1200);
+  pmCountUp('s3CustNum', 63, 1000, '', '3');
 }
 
-const pmRunners = { '1': pmRunStep1, '2': pmRunStep2, '3': pmRunStep3 };
+const pmRunners = { '1': () => pmRunStep1().catch(()=>{}), '2': () => pmRunStep2().catch(()=>{}), '3': () => pmRunStep3().catch(()=>{}) };
 const pmPlayed = {};
 
 const pmObs = new IntersectionObserver(entries => {
